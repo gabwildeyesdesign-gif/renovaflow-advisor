@@ -63,6 +63,12 @@ def _print_error(what_failed: str, exc: Exception, consequence: str) -> None:
 
 
 async def main() -> int:
+    if not os.getenv("OPENAI_API_KEY", "").strip():
+        print("\nAdvisor error: OPENAI_API_KEY no está configurada.")
+        print("Crea el archivo .env (cp .env.example .env) y escribe tu clave.")
+        print("No se ha escrito nada en docs/CHANGELOG.md.\n")
+        return 1
+
     session = build_session()
 
     # 1. Resumen -> se escribe solo, en CHANGELOG.md (bajo riesgo)

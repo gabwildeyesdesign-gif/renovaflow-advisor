@@ -288,7 +288,28 @@ def prompt_user() -> str:
     return Prompt.ask("[bold cyan]You[/bold cyan]").strip()
 
 
+def api_key_is_configured() -> bool:
+    return bool(os.getenv("OPENAI_API_KEY", "").strip())
+
+
+def show_missing_api_key() -> None:
+    CONSOLE.print(
+        Panel(
+            "[bold red]OPENAI_API_KEY is not set[/bold red]\n\n"
+            "Create a [cyan].env[/cyan] file in the project root with your key:\n\n"
+            "  [cyan]cp .env.example .env[/cyan]\n\n"
+            "then edit [cyan].env[/cyan] and set [cyan]OPENAI_API_KEY[/cyan].",
+            box=box.ROUNDED,
+            border_style="red",
+        )
+    )
+
+
 async def main() -> None:
+    if not api_key_is_configured():
+        show_missing_api_key()
+        return
+
     session = build_session()
     show_welcome()
 
