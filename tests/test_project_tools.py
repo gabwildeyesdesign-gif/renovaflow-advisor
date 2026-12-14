@@ -56,6 +56,13 @@ def test_whitespace_only_file_counts_as_empty(temp_project):
     assert result == "WARNING: File is empty: docs/blank.md"
 
 
+def test_non_utf8_file_gives_clear_error(temp_project):
+    # 0xFF is never valid in UTF-8; "Café" saved as Windows-1252 also fails.
+    (temp_project / "docs" / "legacy.md").write_bytes(b"\xff\xfe Caf\xe9")
+    result = project_tools._read_project_file_impl("docs/legacy.md")
+    assert result == "ERROR: File is not valid UTF-8 text: docs/legacy.md"
+
+
 def test_status_empty_file_returns_warning(temp_project):
     (temp_project / "docs" / "project_status.md").write_text("", encoding="utf-8")
     result = project_tools._get_project_status_impl()

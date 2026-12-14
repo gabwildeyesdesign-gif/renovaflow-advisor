@@ -65,6 +65,8 @@ def _read_project_file_impl(path: str) -> str:
 
     try:
         content = requested_path.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        return f"ERROR: File is not valid UTF-8 text: {path}"
     except OSError as exc:
         return f"ERROR: Could not read file: {exc}"
 
