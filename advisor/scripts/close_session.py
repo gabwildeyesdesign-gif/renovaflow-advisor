@@ -16,6 +16,7 @@ Hace dos cosas:
 
 import asyncio
 import os
+import sys
 from datetime import date
 from dotenv import load_dotenv
 
@@ -55,27 +56,52 @@ def _append_changelog(session_id: str, summary: str) -> None:
         f.write(entry)
 
 
-async def main():
+def _print_error(what_failed: str, exc: Exception, consequence: str) -> None:
+    print(f"\nAdvisor error: {what_failed}")
+    print(f"Motivo: {exc}")
+    print(f"{consequence}\n")
+
+
+async def main() -> int:
     session = build_session()
 
     # 1. Resumen -> se escribe solo, en CHANGELOG.md (bajo riesgo)
-    summary_result = await Runner.run(renovaflow_advisor, SUMMARY_PROMPT, session=session)
-    summary = summary_result.final_output.strip()
+    try:
+        summary_result = await Runner.run(renovaflow_advisor, SUMMARY_PROMPT, session=session)
+    except Exception as exc:  # API, red, modelo o clave
+        _print_error(
+            "no se pudo generar el resumen de la sesión.",
+            exc,
+            "No se ha escrito nada en docs/CHANGELOG.md.",
+        )
+        return 1
+
+    summary = str(summary_result.final_output).strip()
     _append_changelog(session.session_id, summary)
 
     print("Resumen añadido a docs/CHANGELOG.md:\n")
     print(summary)
 
     # 2. Propuesta para project_status.md -> NUNCA se escribe sola
-    draft_result = await Runner.run(renovaflow_advisor, STATUS_DRAFT_PROMPT, session=session)
-    draft = draft_result.final_output.strip()
+    try:
+        draft_result = await Runner.run(renovaflow_advisor, STATUS_DRAFT_PROMPT, session=session)
+    except Exception as exc:
+        _print_error(
+            "no se pudo generar la propuesta para project_status.md.",
+            exc,
+            "El resumen SÍ se guardó en docs/CHANGELOG.md.",
+        )
+        return 1
+
+    draft = str(draft_result.final_output).strip()
 
     print("\n--- Propuesta de actualización de project_status.md ---\n")
     print(draft)
     print("\n---------------------------------------------------------")
     print("Revisa lo anterior y, si estás de acuerdo, ábrelo y pégalo tú")
     print("mismo en docs/project_status.md. Este script no lo modifica.\n")
+    return 0
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    sys.exit(asyncio.run(main()))
