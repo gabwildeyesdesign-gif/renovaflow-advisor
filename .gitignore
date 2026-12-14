@@ -1,20 +1,23 @@
-.venv/
+# Secrets
 .env
 
+# Python
+.venv/
 __pycache__/
 *.pyc
 
+# SQLite session databases (contain conversation history)
 *.db
+*.db-shm
+*.db-wal
+*.db-journal
 *.sqlite
 *.sqlite3
 
+# Test / coverage
 .pytest_cache/
 .coverage
 htmlcov/
 
+# Editor
 .vscode/
-.env
-.venv/
-__pycache__/
-.pytest_cache/
-advisor/memory/*.db
