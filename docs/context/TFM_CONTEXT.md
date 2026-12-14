@@ -1,5 +1,7 @@
 # CONTEXTO MAESTRO — TFM RENOVAFLOW
 
+> **Nota:** este es el documento de planificación inicial del TFM. El sistema finalmente implementado (fase N0) está en el repositorio [tfm-reformas](https://github.com/gabwildeyesdesign-gif/tfm-reformas) y difiere de este plan en varios puntos: por ejemplo, accede a PostgreSQL directamente con psycopg2, sin SQLAlchemy ni Alembic; no incluye visión artificial ni RAG; y el flujo de facturas de proveedores quedó para la fase N2, condicionado a su business case. El estado real del proyecto está en `docs/project_status.md`.
+
 Este documento recoge el contexto base del Trabajo Fin de Máster (TFM) RenovaFlow: el caso de negocio, la arquitectura aprobada, las reglas de diseño y el orden de implementación. Es la referencia que utiliza RenovaFlow Advisor para verificar hechos y decisiones del proyecto.
 
 ---
