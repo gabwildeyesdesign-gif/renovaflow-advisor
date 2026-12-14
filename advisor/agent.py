@@ -1,6 +1,13 @@
+import os
+
 from agents import Agent
 from advisor.tools.project_tools import get_project_status, read_project_file, search_project
 from advisor.tools.git_tools import git_log, git_status
+
+# Model name comes from the environment (.env); falls back to the original default.
+DEFAULT_MODEL = "gpt-5.6"
+MODEL = os.getenv("OPENAI_MODEL") or DEFAULT_MODEL
+
 renovaflow_advisor = Agent(
     name="RenovaFlow Advisor",
     instructions="""
@@ -177,6 +184,6 @@ When useful, structure answers as:
 
 Never imply that a technical recommendation is already approved by the project.
 """,
-    model="gpt-5.6",
+    model=MODEL,
     tools=[read_project_file, get_project_status, search_project, git_log, git_status]
 )
