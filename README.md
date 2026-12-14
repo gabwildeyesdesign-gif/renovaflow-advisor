@@ -27,7 +27,7 @@ flowchart LR
   | Tool | What it does |
   |---|---|
   | `search_project(query)` | Case-insensitive text search over the Markdown files in `docs/`; returns up to 5 matching sections. |
-  | `read_project_file(path)` | Returns a whole document. Only paths inside `docs/` are allowed (path traversal is blocked). Missing or empty files return an explicit `ERROR:` / `WARNING:` message. |
+  | `read_project_file(path)` | Returns a whole document. Only paths inside `docs/` are allowed (path traversal is blocked). Missing, empty or non-UTF-8 files return an explicit `ERROR:` / `WARNING:` message. |
   | `get_project_status()` | Extracts phase, current task, next task and blockers from `docs/project_status.md`. |
   | `git_log(limit)` | Last commits (max 15), to compare documentation with what is actually implemented. |
   | `git_status()` | Current branch and uncommitted changes. |
@@ -97,18 +97,22 @@ At the end of a work session:
 python -m advisor.scripts.close_session
 ```
 
+Both commands stop with a clear message if `OPENAI_API_KEY` is not set. If the API call fails, the console shows the error and keeps running; `close_session` reports what was (or was not) written and exits with code 1.
+
 To point the agent at your own project, replace the Markdown files in `docs/`. `docs/project_status.md` should keep the `## Current phase`, `## Current task`, `## Next task` and `## Blockers` headings, which the status tool and the console read.
 
 ## Tests
 
-The tests cover the documentation tools only and make **no API calls**.
+The tests cover the documentation tools and the session window (using an in-memory SQLite database). They make **no API calls**.
 
 ```bash
 pip install -r requirements.txt -r requirements-dev.txt
 python -m pytest                   # or: uv run pytest
 ```
 
-## Limitations
+## Known limitations / roadmap
+
+### Known limitations
 
 - **Token cost still grows within the window.** Only the last 30 session items are sent, but an "item" is not a full exchange: tool calls and tool outputs count as items too, so 30 items can be far fewer than 15 question/answer pairs. Anything older than the window is not seen by the model, and there is no summarisation.
 - **The SQLite history is never pruned.** Every message is kept on disk; the window only limits what is sent to the model.
@@ -117,6 +121,16 @@ python -m pytest                   # or: uv run pytest
 - **Single user, terminal only.** No web interface, no authentication.
 - **Answers depend on the documentation being up to date.** The agent cannot verify anything that is not written in `docs/` or visible in Git.
 - **Python 3.12 only** (`requires-python = ">=3.12,<3.13"`).
+- **The window may split a tool call from its output (not verified).** The 30-item limit counts items, so the oldest item kept could be a tool output whose matching tool call was cut off. The SDK has logic to drop orphaned tool calls, but I have not verified that it covers this case.
+- **The agent can treat its own summaries as facts.** `close_session` writes AI-generated summaries to `docs/CHANGELOG.md`, and `docs/` is what the agent considers authoritative. A wrong summary could later be read back as a documented fact.
+
+### Roadmap (not implemented yet)
+
+- [ ] `advisor/config.py` with all paths (project root, `docs/`, `project_status.md`, database), which are currently defined in four files.
+- [ ] A single reader for `project_status.md` (today it is parsed separately in `main.py`, `session_manager.py` and `project_tools.py`).
+- [ ] Load `.env`, disable tracing and check the API key in one place, instead of in each entry point.
+- [ ] Keep AI-generated session summaries apart from the authoritative documents (or mark them clearly), so the agent does not treat them as decisions.
+- [ ] More tests without API calls: `_slugify` and the phase-based session ID, the Git tools on a temporary repository, `main.parse_status` and `status_color`, and `close_session._append_changelog` with a temporary file.
 
 ## License
 
