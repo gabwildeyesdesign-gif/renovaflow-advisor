@@ -1,3 +1,21 @@
+[project]
+name = "renovaflow-advisor"
+version = "0.1.0"
+description = "RenovaFlow Advisor — AI Systems Architect and Technical Mentor for the TFM"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+
+dependencies = [
+    "openai-agents",
+    "python-dotenv",
+    "rich",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+]
+
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
