@@ -22,9 +22,9 @@ ALLOWED_ROOTS = [
     PROJECT_ROOT / "docs",
 ]
 
-ALLOWED_FILES = [
-    PROJECT_ROOT / "CLAUDE.md",
-]
+# Individual files outside ALLOWED_ROOTS that the agent may read.
+# Empty on purpose: the agent only reads the docs/ folder.
+ALLOWED_FILES: list[Path] = []
 
 
 def _is_allowed_path(file_path: Path) -> bool:

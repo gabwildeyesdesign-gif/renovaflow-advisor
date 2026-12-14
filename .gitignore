@@ -21,3 +21,7 @@ htmlcov/
 
 # Editor
 .vscode/
+
+# Local-only files (kept on disk, not published)
+CLAUDE.md
+check_sessions.py
