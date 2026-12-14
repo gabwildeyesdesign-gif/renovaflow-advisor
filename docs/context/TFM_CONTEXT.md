@@ -955,7 +955,7 @@ Usar siempre fuentes oficiales cuando se trate de herramientas o especificacione
 
 ### Requisitos del TFM
 
-TFM del máster en Automatización de Procesos y Agentic AI. Debe cubrir:
+TFM del Máster en Agentes de IA e Hiperautomatización de Procesos (EBIS). Debe cubrir:
 
 - proceso;
 - solución;
