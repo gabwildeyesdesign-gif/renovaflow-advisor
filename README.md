@@ -33,7 +33,7 @@ flowchart LR
   | `git_status()` | Current branch and uncommitted changes. |
 
 - **Document memory** (`docs/`): the project context, status, changelog and decision records. This is what the agent treats as authoritative.
-- **Conversation memory** (`advisor/memory/session_manager.py`): a `SQLiteSession` subclass that stores the full conversation on disk but only sends the **last 30 items** back to the model on each call. The session ID is derived from the current phase in `docs/project_status.md`, so moving to a new phase starts a new conversation.
+- **Conversation memory** (`advisor/memory/session_manager.py`): a `SQLiteSession` configured with the SDK's native `SessionSettings(limit=30)`: the full conversation is stored on disk, but only the **last 30 items** are sent back to the model on each call. The session ID is derived from the current phase in `docs/project_status.md`, so moving to a new phase starts a new conversation.
 - **Closing a work session** (`advisor/scripts/close_session.py`): asks the agent for a short summary and appends it to `docs/CHANGELOG.md`, then prints a *proposed* update for `project_status.md`. It never writes `project_status.md` itself; that stays a human decision.
 
 Tracing to the OpenAI dashboard is disabled in code (`OPENAI_AGENTS_DISABLE_TRACING=true`).

@@ -1,15 +1,16 @@
 """
 advisor/memory/session_manager.py
 
-La memoria "larga" del proyecto vive en project_status.md / CLAUDE.md / Git,
-no en el historial de chat. Este módulo evita que el historial de SQLite
-crezca sin control:
+La memoria "larga" del proyecto vive en docs/ y en Git, no en el historial
+de chat. Este módulo evita que el historial de SQLite que se envía al
+modelo crezca sin control:
 
 1. get_current_session_id() liga el session_id a la fase actual del
    proyecto, así que al avanzar de fase en project_status.md, el Advisor
    arranca una conversación nueva automáticamente.
-2. WindowedSQLiteSession limita cuántos turnos se reinyectan al modelo,
-   como red de seguridad si una misma fase se alarga mucho.
+2. build_session() usa el límite nativo del SDK (SessionSettings.limit):
+   todo se guarda en disco, pero solo los últimos MAX_HISTORY_ITEMS
+   elementos se reenvían al modelo en cada llamada.
 """
 
 from __future__ import annotations
@@ -18,11 +19,14 @@ import re
 import unicodedata
 from pathlib import Path
 
-from agents import SQLiteSession
+from agents import SessionSettings, SQLiteSession
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 STATUS_FILE_PATH = PROJECT_ROOT / "docs" / "project_status.md"
 DB_PATH = Path(__file__).resolve().parent / "renovaflow_advisor.db"
+
+# Items (messages, tool calls and tool outputs) sent back to the model.
+MAX_HISTORY_ITEMS = 30
 
 DEFAULT_PHASE_SLUG = "sin_fase"
 
@@ -57,24 +61,9 @@ def get_current_session_id() -> str:
     return f"renovaflow_advisor__{_slugify(phase)}"
 
 
-class WindowedSQLiteSession(SQLiteSession):
-    """
-    Sigue guardando TODO en disco (para auditoría/histórico), pero solo
-    reinyecta los últimos `max_items` items como contexto al modelo.
-    """
-
-    def __init__(self, *args, max_items: int = 30, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.max_items = max_items
-
-    async def get_items(self, limit: int | None = None):
-        items = await super().get_items(limit=limit)
-        return items[-self.max_items:] if len(items) > self.max_items else items
-
-
-def build_session() -> WindowedSQLiteSession:
-    return WindowedSQLiteSession(
+def build_session() -> SQLiteSession:
+    return SQLiteSession(
         get_current_session_id(),
         str(DB_PATH),
-        max_items=30,  # ~15 intercambios usuario/agente
+        session_settings=SessionSettings(limit=MAX_HISTORY_ITEMS),
     )
