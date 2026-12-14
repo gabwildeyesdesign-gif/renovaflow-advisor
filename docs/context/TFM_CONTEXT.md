@@ -702,7 +702,7 @@ La memoria conversacional aporta continuidad, no autoridad: ante una discrepanci
 
 Implementado:
 
-1. Agent básico, con el modelo configurable mediante la variable de entorno `OPENAI_MODEL` (por defecto `gpt-5.6`).
+1. Agent básico, con el modelo configurable mediante la variable de entorno `OPENAI_MODEL` (por defecto `gpt-5.6-luna`).
 2. Sesión SQLite con ventana de turnos y una sesión por fase.
 3. Herramienta `search_project()`: busca secciones de los documentos de `docs/`.
 4. Herramienta `read_project_file()`: lee un documento completo de `docs/`.

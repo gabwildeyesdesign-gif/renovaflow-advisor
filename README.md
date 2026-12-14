@@ -20,7 +20,7 @@ flowchart LR
     R <-->|last 30 items| S[(SQLite session<br/>one per project phase)]
 ```
 
-- **Agent** (`advisor/agent.py`): an `Agent` with long instructions that tell it to treat the repository documentation as the source of truth, to separate documented facts from its own recommendations, and to avoid inventing decisions or expanding scope. The model is read from `OPENAI_MODEL` (default `gpt-5.6`).
+- **Agent** (`advisor/agent.py`): an `Agent` with long instructions that tell it to treat the repository documentation as the source of truth, to separate documented facts from its own recommendations, and to avoid inventing decisions or expanding scope. The model is read from `OPENAI_MODEL` (default `gpt-5.6-luna`).
 - **Runner** (`advisor/main.py`): a terminal chat loop. Each message is sent with `Runner.run(agent, prompt, session=session)`. The console also shows a project status panel parsed from `docs/project_status.md` and the token usage of each call. Commands: `/status`, `/help`, `/clear`, `/exit`.
 - **Tools** (all read-only):
 

@@ -5,7 +5,7 @@ from advisor.tools.project_tools import get_project_status, read_project_file, s
 from advisor.tools.git_tools import git_log, git_status
 
 # Model name comes from the environment (.env); falls back to the original default.
-DEFAULT_MODEL = "gpt-5.6"
+DEFAULT_MODEL = "gpt-5.6-luna"
 MODEL = os.getenv("OPENAI_MODEL") or DEFAULT_MODEL
 
 renovaflow_advisor = Agent(
