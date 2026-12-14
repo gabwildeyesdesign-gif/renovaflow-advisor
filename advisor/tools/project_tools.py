@@ -64,9 +64,16 @@ def _read_project_file_impl(path: str) -> str:
         return f"ERROR: Path is not a file: {path}"
 
     try:
-        return requested_path.read_text(encoding="utf-8")
+        content = requested_path.read_text(encoding="utf-8")
     except OSError as exc:
         return f"ERROR: Could not read file: {exc}"
+
+    # An empty document gives the model nothing to verify against: say so
+    # explicitly instead of returning an empty string.
+    if not content.strip():
+        return f"WARNING: File is empty: {path}"
+
+    return content
 
 
 @function_tool
@@ -141,7 +148,7 @@ def _parse_markdown_sections(text: str) -> list[MarkdownSection]:
 def _get_project_status_impl() -> str:
     raw = _read_project_file_impl(STATUS_FILE_PATH)
 
-    if raw.startswith("ERROR:"):
+    if raw.startswith(("ERROR:", "WARNING:")):
         return raw
 
     sections = _parse_markdown_sections(raw)

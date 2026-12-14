@@ -44,6 +44,24 @@ def test_missing_file_gives_clear_error(temp_project):
     assert result == "ERROR: File not found: docs/does_not_exist.md"
 
 
+def test_empty_file_gives_clear_warning(temp_project):
+    (temp_project / "docs" / "empty.md").write_text("", encoding="utf-8")
+    result = project_tools._read_project_file_impl("docs/empty.md")
+    assert result == "WARNING: File is empty: docs/empty.md"
+
+
+def test_whitespace_only_file_counts_as_empty(temp_project):
+    (temp_project / "docs" / "blank.md").write_text("  \n\n\t\n", encoding="utf-8")
+    result = project_tools._read_project_file_impl("docs/blank.md")
+    assert result == "WARNING: File is empty: docs/blank.md"
+
+
+def test_status_empty_file_returns_warning(temp_project):
+    (temp_project / "docs" / "project_status.md").write_text("", encoding="utf-8")
+    result = project_tools._get_project_status_impl()
+    assert result == "WARNING: File is empty: docs/project_status.md"
+
+
 def test_status_reports_phase_and_tasks(temp_project):
     (temp_project / "docs" / "project_status.md").write_text(
         "# RenovaFlow — Project Status\n"
